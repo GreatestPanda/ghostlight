@@ -205,7 +205,13 @@ class Scheduler:
     def work_once(self):
         """One piece of work. Questions come first, then new papers, then whatever can wait for the night."""
         h, ai = self.house, self.house.ai
+
+        def do(what, job):
+            self.doing = what
+            return job()
         if not ai.up():
+            if h.lift.next_job(hearing=True) and do("a recording", lambda: h.lift.step(hearing=True)):       # Whisper doesn't need Ollama
+                return True
             if h.life.get("home_ai", "start_ollama") and time.time() - self._tried_ai > 600 and (h.lift.waiting() or h.librarian.waiting()):
                 self._tried_ai = time.time()
                 ai.start()
@@ -214,10 +220,6 @@ class Scheduler:
             return False
         night = self.is_night()
         older = {"always": True, "night": night}.get(h.life.get("home_ai", "older_papers"), False)
-
-        def do(what, job):
-            self.doing = what
-            return job()
         if h.librarian.waiting() and do("a question", h.librarian.step):
             return True
         if h.mentor.review_is_open() and do("the weekly review", h.mentor.write_words):

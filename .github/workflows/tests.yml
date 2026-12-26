@@ -34,8 +34,12 @@ jobs:
         run: |
           Start-Process cmd -ArgumentList '/c', '"Try the made-up life.bat"'
           $up = $false
-          foreach ($i in 1..60) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10).Content -match '"version"' } catch {}; if ($up) { break } }
-          if (-not $up) { Get-ChildItem 'made-up life\life\logs' -ErrorAction SilentlyContinue | Get-Content; throw 'It never opened.' }
+          foreach ($i in 1..30) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10).Content -match '"version"' } catch {}; if ($up) { break } }
+          if (-not $up) {
+            Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python|cmd' } | Format-List Name, CommandLine | Out-String
+            Get-ChildItem 'life\logs', 'made-up life\life\logs' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName }
+            throw 'It never opened.'
+          }
           Start-Process cmd -ArgumentList '/c', '"Stop Ghostlight.bat"' -Wait
           Start-Sleep 3
           try { Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10 | Out-Null; $left = $true } catch { $left = $false }

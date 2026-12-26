@@ -4,16 +4,19 @@ import os
 import stat
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fake_ollama
-from ghostlight import check, demo, filing, secrets_scan
+from ghostlight import check, demo, filing, readers, secrets_scan
 from ghostlight.house import House
 from ghostlight.life import Life
+from ghostlight.scheduler import Scheduler
 
 
 class Case(unittest.TestCase):
@@ -343,6 +346,30 @@ class Lifting(Case):
         text = page.read_text(encoding="utf-8")
         self.assertIn("Ask for Hugh.", text)
         self.assertIn("Linked here (2)", text)
+
+    def test_a_recording_holds_nobody_up(self):
+        (self.root / "inbox" / "voice note.wav").write_bytes(b"RIFF, and then nothing much")
+        self.drop("van notes.txt")
+        self.file()
+        self.assertEqual(self.lift(), 1)                                 # it can't be heard yet, and the paper behind it isn't kept waiting
+        self.assertTrue(self.doc("van notes.txt")["card"])
+        self.assertEqual((self.house.lift.unheard(), self.house.lift.waiting()), (1, 0))
+        self.assertIsNone(self.house.lift.next_job(hearing=True))
+        said = readers.Read("Lee offered his ladder for Saturday.", "Whisper", 0.9, 1)
+        with mock.patch.object(readers, "ears", return_value="here"), mock.patch.object(readers, "listen", return_value=said):
+            self.assertEqual(self.house.lift.waiting(), 1)
+            home = self.house.life.settings["home_ai"]
+            home["address"] = "http://127.0.0.1:9"                       # hearing it doesn't need Ollama
+            self.assertFalse(self.house.ai.up(fresh=True))
+            clock = Scheduler(self.house, outside=False)
+            clock._tried_ai = time.time()
+            self.assertTrue(clock.work_once())
+            self.assertFalse(clock.work_once())
+            self.assertTrue(self.house.librarian.search("ladder"))
+            home["address"] = self.address
+            self.assertTrue(self.house.ai.up(fresh=True))
+            self.assertEqual(self.lift(), 1)                             # then its card
+        self.assertEqual((self.house.lift.unheard(), self.house.lift.waiting()), (0, 0))
 
     def test_questions_are_remembered(self):
         self.drop_text("odd.txt", "Seven lines about nothing much at all, written on a bus.")

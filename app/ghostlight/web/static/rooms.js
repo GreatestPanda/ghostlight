@@ -69,7 +69,7 @@ export function lobby(d, at) {
   out.push(zone);
   out.push(flat(h('h3', {}, 'A quick note'), form('note', 'Keep it', [field('What to keep', 'text', { type: 'area', required: true })], { look: 'line' })));
   const l = now.lift;
-  out.push(flat(h('h3', {}, 'The lift'), l.doing ? para(h('span.waiting'), `Reading ${l.doing}.`, l.waiting > 1 ? ` ${many(l.waiting - 1, 'more waits', 'more wait')}.` : '') : l.waiting ? para(`${many(l.waiting, 'paper waits', 'papers wait')} for the home AI. They can already be found by any word.`) : soft('Every paper has its card.'), l.ai === 'off' ? soft('Ollama isn’t running.') : l.ai === 'none' ? soft('Ollama is on, but no model is installed yet.') : soft(`Read by ${l.ai}, on this computer.`)));
+  out.push(flat(h('h3', {}, 'The lift'), l.doing ? para(h('span.waiting'), `Reading ${l.doing}.`, l.waiting > 1 ? ` ${many(l.waiting - 1, 'more waits', 'more wait')}.` : '') : l.waiting ? para(`${many(l.waiting, 'paper waits', 'papers wait')} for the home AI. They can already be found by any word.`) : soft('Every paper has its card.'), l.ai === 'off' ? soft('Ollama isn’t running.') : l.ai === 'none' ? soft('Ollama is on, but no model is installed yet.') : soft(`Read by ${l.ai}, on this computer.`), l.unheard ? soft(`${many(l.unheard, 'recording waits', 'recordings wait')} to be heard. More setup, 3, sets that up.`) : null));
   const rest = d.questions.filter((q) => !q.soon);
   if (rest.length) out.push(flat(fold(`${many(rest.length, 'question')} for the weekly review`, rest.map((q) => question(q)))));
   if (d.stuck.length) out.push(flat(h('h3', {}, 'Couldn’t be read'), list(d.stuck, (s) => [h('div.grow', {}, link(s.name, `paper/${s.doc}`)), act('Try again', 'read-again', { id: s.doc }, { look: 'line.tiny' })])));

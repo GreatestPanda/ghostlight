@@ -399,21 +399,24 @@ def read(path, life):
     return Read("", "not a kind it can read", 1.0, 0, note="Filed as it is. Its name can still be found")
 
 
+def ears(life):
+    """The Whisper model this computer hears with, or nothing when it isn't set up."""
+    said = life.get("readers", "ears")
+    here = life.root.parent / "runtime" / "whisper"
+    model = "" if said == "off" else said if said != "auto" else next((str(p) for p in sorted(here.glob("*")) if (p / "model.bin").exists()), "")
+    return model if model and Path(model).exists() else ""
+
+
 def listen(path, life):
     """Voice notes to words, with Whisper on this computer. Returns None when Whisper isn't set up."""
-    said = life.get("readers", "ears")
-    if said == "off":
+    model = ears(life)
+    if not model:
         return None
     try:
         from faster_whisper import WhisperModel
     except ImportError:
         return None
-    here = life.root.parent / "runtime" / "whisper"
-    model = said if said != "auto" else next((str(p) for p in sorted(here.glob("*")) if (p / "model.bin").exists()), "")
-    if not model or not Path(model).exists():
-        return None
-    ears = WhisperModel(model, device="cpu", compute_type="int8", local_files_only=True)
-    parts, info = ears.transcribe(str(path), vad_filter=True)
+    parts, info = WhisperModel(model, device="cpu", compute_type="int8", local_files_only=True).transcribe(str(path), vad_filter=True)
     lines, sure = [], []
     for p in parts:
         lines.append(p.text.strip())

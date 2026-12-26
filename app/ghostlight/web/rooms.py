@@ -51,7 +51,7 @@ class Rooms:
         from ..__main__ import at_desk
         return {"version": __version__, "desk": at_desk(), "demo": self.life.is_demo(), "name": self.life.get("you", "name"), "ready": self.life.get("you", "ready") or self.life.is_demo(), "at": self.life.now().isoformat(), "today": self.life.today().isoformat(),
                 "lamp": h.light.now(), "dog": h.watchdog.open(), "uptime": h.light.uptime(), "purse": h.light.purse(), "asks": h.librarian.waiting(),
-                "lift": {"waiting": h.lift.waiting(), "doing": doing, "ai": (h.ai.pick("filing") or "none") if up else "off"},
+                "lift": {"waiting": h.lift.waiting(), "unheard": h.lift.unheard(), "doing": doing, "ai": (h.ai.pick("filing") or "none") if up else "off"},
                 "room": {"ready": h.safe.room_is_set_up(), "open": h.safe.room_is_open(), "port": self.life.get("website", "room_port")}, "review": h.mentor.is_due()}
 
     # ================================================================ the lounge: the stat page

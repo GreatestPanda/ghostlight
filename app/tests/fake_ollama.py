@@ -18,7 +18,7 @@ STUBBORN = {"phone bill.txt"}                                    # wrong both ti
 
 class Brain:
     def __init__(self):
-        self.forms, self.tries, self.asked, self.down = forms(), {}, [], False
+        self.forms, self.tries, self.asked = forms(), {}, []
 
     def chat(self, body):
         system, user = body["messages"][0]["content"], body["messages"][1]["content"]

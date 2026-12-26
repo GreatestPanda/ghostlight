@@ -302,7 +302,9 @@ def ears(tmp):
     else:
         subprocess.run(["espeak-ng", "-w", str(note), words], check=True)
     began = time.time()
-    say(house.filing.run(by="test"), f"{time.time() - began:.0f} s")
+    house.filing.run(by="test")
+    assert house.lift.step(hearing=True), "Nothing listened to it."                # the way it goes with Ollama off
+    say(f"Heard in {time.time() - began:.0f} s, start included.")
     text = " ".join(p.read_text(encoding="utf-8") for p in (house.life.root / "cabinet" / "text").rglob("*") if p.is_file())
     say("Heard:", re.sub(r"\s+", " ", text)[-200:])
     assert house.librarian.search("plumber kitchen"), "It can't be found by what was said."

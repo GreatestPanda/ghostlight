@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from . import history, notes as notes_file
+from . import history, notes as notes_file, readers
 from .check import Page, even
 from .home_ai import Off
 from .life import taking_turns
@@ -64,15 +64,21 @@ class Lift:
 
     # ---------------------------------------------------------------- the line
     def waiting(self):
-        return self.ledger.value("SELECT count(*) FROM queue WHERE state IN ('waiting','working')") or 0
+        """How many papers are in line. Recordings that nothing here can hear yet are counted apart."""
+        return (self.ledger.value("SELECT count(DISTINCT doc) FROM queue WHERE state IN ('waiting','working')") or 0) - self.unheard()
 
-    def next_job(self, older=True):
-        now = self.life.now().isoformat()
-        return self.ledger.one("SELECT * FROM queue WHERE state='waiting' AND (not_before IS NULL OR not_before<=?)" + ("" if older else " AND rank<50") + " ORDER BY rank, id LIMIT 1", now)
+    def unheard(self):
+        return 0 if readers.ears(self.life) else self.ledger.value("SELECT count(DISTINCT doc) FROM queue WHERE state='waiting' AND job='listen'") or 0
 
-    def step(self, older=True):
+    def next_job(self, older=True, hearing=False):
+        """The next job in line. A recording waits by itself until something here can hear it, so it never holds up the papers behind it."""
+        want = "q.state='waiting' AND (q.not_before IS NULL OR q.not_before<=?) AND (q.job='listen' OR NOT EXISTS(SELECT 1 FROM queue l WHERE l.doc=q.doc AND l.job='listen' AND l.state='waiting'))"
+        want += ("" if older else " AND q.rank<50") + (" AND q.job='listen'" if hearing else "") + ("" if readers.ears(self.life) else " AND q.job<>'listen'")
+        return self.ledger.one(f"SELECT q.* FROM queue q WHERE {want} ORDER BY q.rank, q.id LIMIT 1", self.life.now().isoformat())
+
+    def step(self, older=True, hearing=False):
         """Do the next job in line. Returns it, or None when there's nothing to do or nobody to do it."""
-        job = self.next_job(older)
+        job = self.next_job(older, hearing)
         if not job:
             return None
         led = self.ledger
@@ -98,7 +104,6 @@ class Lift:
 
     # ---------------------------------------------------------------- hearing and hard reading
     def listen(self, doc):
-        from . import readers
         d = self.ledger.one("SELECT * FROM documents WHERE id=?", doc)
         got = readers.listen(self.life.abs(d["path"]), self.life)
         if got is None:

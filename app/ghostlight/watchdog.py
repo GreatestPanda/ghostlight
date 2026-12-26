@@ -79,7 +79,7 @@ class Watchdog:
 
     def _waiting_for_ai(self):
         """Being behind is normal. Being stopped for two days isn't."""
-        old = self.ledger.value("SELECT count(*) FROM queue WHERE state='waiting' AND rank<50 AND added<?", (self.life.now() - dt.timedelta(days=2)).isoformat()) or 0
+        old = self.ledger.value("SELECT count(DISTINCT doc) FROM queue WHERE state='waiting' AND rank<50 AND added<? AND doc NOT IN (SELECT doc FROM queue WHERE job='listen' AND state='waiting')", (self.life.now() - dt.timedelta(days=2)).isoformat()) or 0
         if old and not self.house.ai.up():
             self.speak("home ai", f"{old} paper{'s have' if old > 1 else ' has'} waited two days to be read, because Ollama isn’t running.", "know", "lobby")
         elif old and not self.house.ai.pick("filing"):
