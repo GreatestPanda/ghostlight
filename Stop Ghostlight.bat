@@ -1,6 +1,8 @@
 @echo off
+setlocal
 title Ghostlight
-if not exist "%~dp0runtime\venv\Scripts\python.exe" exit /b 0
-cd /d "%~dp0app"
-"%~dp0runtime\venv\Scripts\python.exe" -m ghostlight stop
+set "HERE=%~dp0"
+if not exist "%HERE%runtime\venv\Scripts\python.exe" exit /b 0
+cd /d "%HERE%app"
+"%HERE%runtime\venv\Scripts\python.exe" -m ghostlight stop
 timeout /t 2 >nul

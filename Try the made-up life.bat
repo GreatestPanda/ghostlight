@@ -1,7 +1,9 @@
 @echo off
+setlocal
 title Ghostlight, a made-up life
-call "%~dp0app\setup.bat"
+set "HERE=%~dp0"
+call "%HERE%app\setup.bat"
 if not %errorlevel%==0 exit /b 1
-cd /d "%~dp0app"
+cd /d "%HERE%app"
 echo   Opening a made-up life, at http://localhost:8420
-start "" "%~dp0runtime\venv\Scripts\pythonw.exe" -m ghostlight try
+start "" "%HERE%runtime\venv\Scripts\pythonw.exe" -m ghostlight try

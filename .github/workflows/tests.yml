@@ -29,21 +29,23 @@ jobs:
         run: call app\setup.bat
       - name: Every test
         run: runtime\venv\Scripts\python -W ignore -X utf8 -m unittest discover -s app\tests
-      - name: Open the made-up life, then stop it
+      - name: Open the made-up life and stop it, typed and double-clicked
         shell: powershell
         run: |
-          Start-Process cmd -ArgumentList '/c', '"Try the made-up life.bat"'
-          $up = $false
-          foreach ($i in 1..30) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10).Content -match '"version"' } catch {}; if ($up) { break } }
-          if (-not $up) {
-            Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python|cmd' } | Format-List Name, CommandLine | Out-String
-            Get-ChildItem 'life\logs', 'made-up life\life\logs' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName }
-            throw 'It never opened.'
+          function Up { try { (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10).Content -match '"version"' } catch { $false } }
+          foreach ($where in '', "$PWD\") {
+            Start-Process cmd -ArgumentList '/c', "`"${where}Try the made-up life.bat`""
+            foreach ($i in 1..30) { Start-Sleep 2; $up = Up; if ($up) { break } }
+            if (-not $up) {
+              Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python|cmd' } | Format-List Name, CommandLine | Out-String
+              Get-ChildItem 'life\logs', 'made-up life\life\logs' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName }
+              throw "It never opened from '$where'."
+            }
+            Start-Process cmd -ArgumentList '/c', "`"${where}Stop Ghostlight.bat`"" -Wait
+            Start-Sleep 3
+            if ((Up) -or (Get-Process pythonw -ErrorAction SilentlyContinue)) { throw 'Something was left running.' }
+            "Opened and stopped from '$where'."
           }
-          Start-Process cmd -ArgumentList '/c', '"Stop Ghostlight.bat"' -Wait
-          Start-Sleep 3
-          try { Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10 | Out-Null; $left = $true } catch { $left = $false }
-          if ($left -or (Get-Process pythonw -ErrorAction SilentlyContinue)) { throw 'Something was left running.' }
 
   linux:
     name: Linux
