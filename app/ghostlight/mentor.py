@@ -328,7 +328,8 @@ class Mentor:
         out = [f"The week from {long_date(f['from'])} to {long_date(f['to'])}."]
         for g in f["goals"]:
             unit = f" {g['unit']}" if g["unit"] else ""
-            out.append(f"{'Main goal' if g['main'] else 'Goal'}: {g['goal']}. At {number(g['now'])} of {number(g['to'])}{unit}. {g['course']}" + (f" Next: {g['next']}." if g["next"] else ""))
+            ahead = "reached" if (g["share"] or 0) >= 1 else "not reached yet"          # its own sentence is written as if it's done, and a model takes that at its word
+            out.append(f"{'Main goal' if g['main'] else 'Goal'}, {ahead}: {g['name']}. At {number(g['now'])} of {number(g['to'])}{unit}. {g['course']}" + (f" Next: {g['next']}." if g["next"] else ""))
         if f["frogs"][1]:
             out.append(f"Frogs done: {f['frogs'][0]} of {f['frogs'][1]}.")
         if f["small"][1]:

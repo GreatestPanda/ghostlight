@@ -356,7 +356,7 @@ def ears(tmp):
     say("Heard:", re.sub(r"\s+", " ", text)[-200:])
     assert house.librarian.search("plumber kitchen"), "It can't be found by what was said."
     answer = tmp / "answer.webm"                                                 # the check-in's page records in this format
-    as_a_browser_records(note, answer)
+    as_a_browser_records(house.life.abs(house.ledger.value("SELECT path FROM documents")), answer)
     said = readers.listen(answer, house.life)
     say("Heard in the browser's own format:", said and said.text)
     assert said and "plumber" in said.text.lower()

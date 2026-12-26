@@ -4,11 +4,26 @@
 
 The first one. Everything in the guide is here.
 
-**Tested with:**
+**Tested together,** always with made-up papers, on Windows Server 2025 (it shares its base with Windows 11) and on Linux:
 
-- Python 3.13.18 on Linux, and the Windows build of it under Wine 9
-- Tesseract 5.5
-- Kopia 0.23.1 on Linux: a backup, damage found, the good copies brought back, and a whole life moved to an empty folder
-- Ollama 0.40.26 on Linux, with a tiny model that only talks nonsense: starting it, asking it, search by meaning, its cloud switched off, and its models copied. Nothing the nonsense model wrote got on file
+| Program | Version |
+| --- | --- |
+| Python | 3.13 |
+| Tesseract | 5.4 on Windows, 5.5 on Linux |
+| Kopia | 0.23.1 |
+| KeePassXC | 2.8.0 |
+| VeraCrypt | 1.26.31 |
+| Ollama | 0.40.26, with gemma4:e2b and bge-m3 |
+| Whisper | small.en |
+| WireGuard | 1.1.1 |
 
-**Not tested yet:** Windows itself, a real model's answers, Whisper, KeePassXC, VeraCrypt, WireGuard, SimpleFIN, the pages the outside helper reads, and a real phone. Stand-ins took their place where one was possible.
+`app/tests/with_real_programs.py` runs these for real on Windows:
+
+- a backup, damage found and put right, and a whole life brought back to an empty folder
+- the private room opened, talked in and locked again
+- papers read, questions answered and a review written by a small real model
+- a voice note turned into words
+- starting before anyone signs in, the firewall rule and the phone's tunnel
+- the outside helper, with SimpleFIN's made-up bank
+
+**Not tested yet:** gemma4:26b, which is the model to use, because it needs more memory than the test computers have. Also a real phone and router, a real bank, ReMemory's keys on real USB sticks, Syncthing and Navidrome.
