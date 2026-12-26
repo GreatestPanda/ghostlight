@@ -231,6 +231,41 @@ def home_ai(tmp):
     house.close()
 
 
+def other_ai(tmp):
+    """The mentor's review, a summary, a page read by eye and a night with the confidante, each by the real model."""
+    from ghostlight.room.confidante import Confidante
+    house = new_life(tmp, made_up=True)
+    assert house.ai.start() and house.ai.pick("mentor"), "The model isn't here yet. The part home_ai fetches it."
+    house.ledger.run("DELETE FROM reviews")
+    house.mentor.open_review()
+    began = time.time()
+    words = house.mentor.write_words()
+    say(f"The mentor, {time.time() - began:.0f} s:", words)
+    assert words
+    house.ledger.run("UPDATE pages SET stale=1")
+    began, name = time.time(), house.lift.sum_up_one()
+    made = [json.loads(r["value"]) for r in house.ledger.all("SELECT value FROM meta WHERE key LIKE ?", f"topic % {name}")]
+    say(f"The summary of {name}, {time.time() - began:.0f} s:", made and made[-1].get("text"))
+    doc = house.ledger.value("SELECT id FROM documents WHERE original_name='plumber receipt.png'")
+    began = time.time()
+    said = house.lift.read_again(doc)
+    say(f"A page read by eye, {time.time() - began:.0f} s: {said} |", re.sub(r"\s+", " ", house.filing.text_of(doc))[:400])
+    for n in ("room", "slot", "door"):
+        (tmp / n).mkdir()
+    room = Confidante(tmp / "room", tmp / "slot", tmp / "door", house.ai, lambda _: None, log=say)
+    call = room.begin()
+    told = {"The day": "The shop felt too quiet and I snapped at Lee, which felt bad. Lee offered his ladder for Saturday anyway.", "The dig": "I love reading old sea stories more than I admit. My father read them to me."}
+    for part in call["parts"]:
+        room.answer(part["name"], part["ask"][0], told.get(part["name"], ""))
+    began = time.time()
+    room.finish({"frog": "", "first": "", "thread": "", "card": "", "part": "Work"})
+    until(lambda: not room.thinking, 1200, 2)
+    say(f"The confidante, {time.time() - began:.0f} s. Tomorrow:", json.dumps(room._read("next.json", {}), ensure_ascii=False))
+    say("Could go through the slot:", [x["line"] for x in room.waiting_lines()], "| to ask about:", room._read("ask about.json", []))
+    assert room._read("next.json", {}).get("dig"), "No question for tomorrow."
+    house.close()
+
+
 def offline(tmp):
     """Windows' own firewall keeps Ollama off the internet, and it still answers this computer."""
     from ghostlight import extras
@@ -303,7 +338,8 @@ def ears(tmp):
         subprocess.run(["espeak-ng", "-w", str(note), words], check=True)
     began = time.time()
     house.filing.run(by="test")
-    assert house.lift.step(hearing=True), "Nothing listened to it."                # the way it goes with Ollama off
+    job = house.lift.step(hearing=True)                                          # the way it goes with Ollama off
+    assert job and job["state"] == "done", f"It couldn't be heard: {job}"
     say(f"Heard in {time.time() - began:.0f} s, start included.")
     text = " ".join(p.read_text(encoding="utf-8") for p in (house.life.root / "cabinet" / "text").rglob("*") if p.is_file())
     say("Heard:", re.sub(r"\s+", " ", text)[-200:])
@@ -376,7 +412,7 @@ link = "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.cal
     assert not token or (place / "found" / "balances.csv").exists(), "The made-up bank's balances didn't come in."
 
 
-PARTS = [programs, backups, vault, private_room, ears, home_ai, offline, with_the_computer, tunnel, outside]
+PARTS = [programs, backups, vault, private_room, ears, home_ai, other_ai, offline, with_the_computer, tunnel, outside]
 
 
 def main():
