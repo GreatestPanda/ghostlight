@@ -32,13 +32,13 @@ jobs:
       - name: Open the made-up life, then stop it
         shell: powershell
         run: |
-          cmd /c '"Try the made-up life.bat"'
+          Start-Process cmd -ArgumentList '/c', '"Try the made-up life.bat"'
           $up = $false
-          foreach ($i in 1..60) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing).Content -match '"version"' } catch {}; if ($up) { break } }
+          foreach ($i in 1..60) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10).Content -match '"version"' } catch {}; if ($up) { break } }
           if (-not $up) { Get-ChildItem 'made-up life\life\logs' -ErrorAction SilentlyContinue | Get-Content; throw 'It never opened.' }
-          cmd /c '"Stop Ghostlight.bat"'
+          Start-Process cmd -ArgumentList '/c', '"Stop Ghostlight.bat"' -Wait
           Start-Sleep 3
-          try { Invoke-WebRequest http://localhost:8420/now -UseBasicParsing | Out-Null; $left = $true } catch { $left = $false }
+          try { Invoke-WebRequest http://localhost:8420/now -UseBasicParsing -TimeoutSec 10 | Out-Null; $left = $true } catch { $left = $false }
           if ($left -or (Get-Process pythonw -ErrorAction SilentlyContinue)) { throw 'Something was left running.' }
 
   linux:

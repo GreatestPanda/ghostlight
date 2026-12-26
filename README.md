@@ -40,7 +40,7 @@ This is the first version. [Changes](app/CHANGES.md) says what it has been teste
 
 The same website opens on the phone, through a private tunnel. It's never on the open internet.
 
-<img src="docs/pictures/phone.png" width="300" alt="The day's jobs on a phone"> <img src="docs/pictures/mirror.png" width="480" alt="The mirror, with a few numbers over time">
+<img src="docs/pictures/phone.png" width="300" alt="The day's jobs on a phone"> <img src="docs/pictures/phone-mirror.png" width="300" alt="The mirror on a phone, with a few numbers over time">
 
 ## What's here
 
