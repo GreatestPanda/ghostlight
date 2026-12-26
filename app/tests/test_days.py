@@ -8,11 +8,13 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest import mock
 from zoneinfo import ZoneInfo
 
 from test_records import Case
 
 from ghostlight import feeds as feeds_part
+from ghostlight import shelf
 from ghostlight.house import House
 from ghostlight.scheduler import Scheduler
 
@@ -319,7 +321,8 @@ END:VCALENDAR
         self.assertTrue(s.allow("/", "project"))
         self.assertTrue(s.allow(str(self.root), "project"))
         self.assertEqual(self.house.librarian.search("thicker base"), [])
-        self.assertEqual(s.allow(str(other), "project"), "")
+        with mock.patch.object(shelf, "CLOSED", tuple(c for c in shelf.CLOSED if c != "appdata")):       # where Windows keeps its temporary folders
+            self.assertEqual(s.allow(str(other), "project"), "")
         s.look_over()
         self.assertEqual(self.house.librarian.search("thicker base")[0]["from"], "project")
         self.assertEqual(sorted(r["name"] for r in self.ledger.all("SELECT name FROM shelf_files WHERE state='left out'")), ["conf.py", "id_rsa"])

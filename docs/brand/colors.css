@@ -1,0 +1,22 @@
+/* Ghostlight colors and type */
+:root {
+  --gl-midnight: #10154C;/* The main color: icon, banner, panels */
+  --gl-night: #070A32;   /* Behind everything, after dark */
+  --gl-dusk: #1B2365;    /* Raised parts and lines */
+  --gl-light: #FDE6AF;   /* The one lit thing. Once per screen */
+  --gl-quiet: #4A5BAC;   /* Logo shapes, links, buttons */
+  --gl-mist: #7B8FDA;    /* Icons and lines on dark */
+  --gl-dust: #ADB9E1;    /* Second-place text on dark */
+  --gl-chalk: #EDF0FA;   /* Main text on dark */
+  --gl-garnet: #9F1C33;  /* Late or broken, by day. Nothing else */
+  --gl-rose: #F0858A;    /* Late or broken, on dark. Nothing else */
+  --gl-page: #FFFFFF;    /* Behind everything, by day */
+  --gl-panel: #F2F4FB;   /* Raised parts, by day */
+  --gl-line: #CFD5E9;    /* Dividers, by day */
+  --gl-slate: #495582;   /* Second-place text by day */
+  --gl-ink: #10154C;     /* Main text by day. Same as Midnight */
+  --gl-bulb: #E9AE2B;    /* The light, when it sits on white */
+  --gl-font-title: 'Josefin Sans', 'Century Gothic', sans-serif;
+  --gl-font-text: 'Atkinson Hyperlegible Next', Verdana, sans-serif;
+  --gl-font-code: 'Atkinson Hyperlegible Mono', 'Courier New', monospace;
+}

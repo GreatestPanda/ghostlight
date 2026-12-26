@@ -199,8 +199,9 @@ class Confidante:
 
     # ---------------------------------------------------------------- after the call
     def _later(self, job):
+        self._busy(1)                                                           # before it starts, so the room can't be locked in between
+
         def run():
-            self._busy(1)
             try:
                 job()
             except (Off, Refused) as e:

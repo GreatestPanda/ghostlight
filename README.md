@@ -16,7 +16,7 @@ A robust personal life organization system. It looks after one person's papers, 
 - **Gives you a private room** for a daily check-in, behind its own password. No other part has the key.
 - **Backs itself up** to drives you unplug, then opens a few files from the copy to be sure it works.
 
-Nothing it knows is sent to anyone. The main program can't open a connection to the internet at all. With every AI switched off, all of it can still be opened, read and searched, because it's kept as folders, text files, tables and one SQLite file.
+Nothing it knows is sent to anyone. The main program blocks its own way to the internet, and the one helper that goes online can open only its own folder. With every AI switched off, all of it can still be opened, read and searched, because it's kept as folders, text files, tables and one SQLite file.
 
 ## Try it
 
@@ -52,6 +52,9 @@ The same website opens on the phone, through a private tunnel. It's never on the
 | `app/ghostlight/room/` | The private room, a program of its own |
 | `app/tests/` | `python -m unittest discover -s app/tests`, with stand-ins for Ollama and Kopia |
 | `app/GUIDE.md` | How to use it, one part at a time |
+| [`docs/PLAN.md`](docs/PLAN.md) | The plan behind it: what each part is for, and why |
+| [`docs/ROOMS.md`](docs/ROOMS.md) | What's behind each room, with a map |
+| `docs/brand/` | Logos, icons and colors |
 
 ## Keep your life out of it
 

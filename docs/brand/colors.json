@@ -1,0 +1,66 @@
+{
+  "Midnight": {
+    "hex": "#10154C",
+    "use": "The main color: icon, banner, panels"
+  },
+  "Night": {
+    "hex": "#070A32",
+    "use": "Behind everything, after dark"
+  },
+  "Dusk": {
+    "hex": "#1B2365",
+    "use": "Raised parts and lines"
+  },
+  "Light": {
+    "hex": "#FDE6AF",
+    "use": "The one lit thing. Once per screen"
+  },
+  "Quiet": {
+    "hex": "#4A5BAC",
+    "use": "Logo shapes, links, buttons"
+  },
+  "Mist": {
+    "hex": "#7B8FDA",
+    "use": "Icons and lines on dark"
+  },
+  "Dust": {
+    "hex": "#ADB9E1",
+    "use": "Second-place text on dark"
+  },
+  "Chalk": {
+    "hex": "#EDF0FA",
+    "use": "Main text on dark"
+  },
+  "Garnet": {
+    "hex": "#9F1C33",
+    "use": "Late or broken, by day. Nothing else"
+  },
+  "Rose": {
+    "hex": "#F0858A",
+    "use": "Late or broken, on dark. Nothing else"
+  },
+  "Page": {
+    "hex": "#FFFFFF",
+    "use": "Behind everything, by day"
+  },
+  "Panel": {
+    "hex": "#F2F4FB",
+    "use": "Raised parts, by day"
+  },
+  "Line": {
+    "hex": "#CFD5E9",
+    "use": "Dividers, by day"
+  },
+  "Slate": {
+    "hex": "#495582",
+    "use": "Second-place text by day"
+  },
+  "Ink": {
+    "hex": "#10154C",
+    "use": "Main text by day. Same as Midnight"
+  },
+  "Bulb": {
+    "hex": "#E9AE2B",
+    "use": "The light, when it sits on white"
+  }
+}
