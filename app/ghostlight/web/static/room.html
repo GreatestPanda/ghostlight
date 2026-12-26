@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070A32">
+<meta name="robots" content="noindex">
+<title>Private room · Ghostlight</title>
+<link rel="icon" href="/static/icons/tab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/look.css">
+<style>
+.room{max-width:44rem;margin:0 auto;padding:1.4rem clamp(16px,4vw,2rem) 9rem;display:flex;flex-direction:column;gap:1.3rem}
+.ask{font:600 clamp(1.7rem,4.6vw,2.5rem)/1.16 var(--title)}
+.time{height:4px;border-radius:2px;background:var(--dusk);overflow:hidden}
+.time i{display:block;height:100%;background:var(--mist);width:0}
+.always{position:fixed;left:0;right:0;bottom:0;background:var(--wall);border-top:1px solid var(--edge);padding:.8rem clamp(16px,4vw,2rem);z-index:4}
+.always p{max-width:44rem;margin:0 auto}
+.rec::before{content:'';display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--rose);margin-right:.6rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap}
+textarea{min-height:9rem}
+</style>
+<script type="module" src="/static/room.js"></script>
+</head>
+<body>
+<main class="room" id="room"><h1 class="ask">Private room</h1></main>
+<footer class="always"><p id="always">If tonight is too much, stop here. Call or text <strong>988</strong>, day or night.</p></footer>
+</body>
+</html>

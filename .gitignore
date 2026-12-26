@@ -1,0 +1,18 @@
+# Everything at the top stays out unless it's named here. So a life can't end up online, whatever its folder is called.
+/*
+!/.gitattributes
+!/.github/
+!/.gitignore
+!/LICENSE
+!/README.md
+!/Read me first.txt
+!/SECURITY.md
+!/*.bat
+!/app/
+!/docs/
+
+# Other people's packages are fetched, not included.
+/app/packages/
+
+__pycache__/
+*.pyc

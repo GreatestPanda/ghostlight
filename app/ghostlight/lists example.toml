@@ -1,0 +1,17 @@
+# What the outside helper fetches once a day, for "Around here" in the library.
+# It fetches the same lists whatever gets asked, so nobody outside can tell what the question was.
+# kind is page, calendar (.ics) or news (RSS). Set on = false to pause one.
+
+[[list]]
+name = "A tool library near you"
+kind = "page"
+link = "https://example.org/things-to-borrow"
+on = false
+
+# Your own calendar, if it has a private link. It goes to the calendar feed, not to the list above.
+[[list]]
+name = "My calendar"
+kind = "calendar"
+mine = true
+link = "https://example.org/private/calendar.ics"
+on = false

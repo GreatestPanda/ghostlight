@@ -1,0 +1,16 @@
+GHOSTLIGHT
+
+1. Double-click "Start Ghostlight". It needs Python 3.13, 64-bit, from python.org. The first time, it sets itself up, which takes a few minutes.
+2. The building opens in your browser, at http://localhost:8410. It asks a few questions, once.
+3. Put papers in the inbox: drop them on the page, or copy them into life\inbox. They get filed that evening.
+
+To look around first, double-click "Try the made-up life". Everyone in it is invented.
+To stop it, double-click "Stop Ghostlight".
+Locks, backups, the phone and the home AI each take one more step. They're under "More setup", and the guide walks through them: app\GUIDE.md
+
+What's in this folder
+  app       the program. Nothing personal is in here, so it can be shared.
+  docs      the plan behind it, and what each room does.
+  life      your life: papers, notes, the ledger, settings. It's made at the first start.
+  outside   what the one online helper fetches. It can't open anything else.
+  runtime   Ghostlight's own copy of Python. It can be deleted, and it gets made again.
