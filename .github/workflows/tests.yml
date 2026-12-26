@@ -1,0 +1,63 @@
+# Every test, on the two systems Ghostlight runs on. All the papers and people in them are made up.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Get Tesseract
+        run: choco install tesseract --yes --no-progress
+      - name: Set it up, the way a person would
+        run: call app\setup.bat
+      - name: Every test
+        run: runtime\venv\Scripts\python -W ignore -X utf8 -m unittest discover -s app\tests
+      - name: Open the made-up life, then stop it
+        shell: powershell
+        run: |
+          cmd /c '"Try the made-up life.bat"'
+          $up = $false
+          foreach ($i in 1..60) { Start-Sleep 2; try { $up = (Invoke-WebRequest http://localhost:8420/now -UseBasicParsing).Content -match '"version"' } catch {}; if ($up) { break } }
+          if (-not $up) { Get-ChildItem 'made-up life\life\logs' -ErrorAction SilentlyContinue | Get-Content; throw 'It never opened.' }
+          cmd /c '"Stop Ghostlight.bat"'
+          Start-Sleep 3
+          try { Invoke-WebRequest http://localhost:8420/now -UseBasicParsing | Out-Null; $left = $true } catch { $left = $false }
+          if ($left -or (Get-Process pythonw -ErrorAction SilentlyContinue)) { throw 'Something was left running.' }
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Get Tesseract
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+      - name: Set it up, and open the made-up life
+        run: |
+          (sh "app/Start Ghostlight.sh" try > opened.txt 2>&1 &)
+          for i in $(seq 1 90); do sleep 2; curl -s http://localhost:8420/now | grep -q '"version"' && break; done
+          curl -sf http://localhost:8420/now | grep -q '"version"' || { cat opened.txt; exit 1; }
+          (cd app && ../runtime/venv-linux/bin/python -m ghostlight stop)
+      - name: Every test
+        run: runtime/venv-linux/bin/python -W ignore -m unittest discover -s app/tests
