@@ -175,7 +175,7 @@ def fetch(place):
             if kind == "calendar":
                 if "BEGIN:VCALENDAR" not in text:
                     raise ValueError("That wasn't a calendar.")
-                keep = one.get("mine", False)            # his own calendar goes to the feeds, a public one to the nearby lists
+                keep = one.get("mine", False)            # the owner's own calendar goes to the feeds, a public one to the nearby lists
                 if keep:
                     file.write_text(text, encoding="utf-8")
                 else:

@@ -1,0 +1,51 @@
+# Ghostlight with the real programs it works beside, on a Windows computer that gets thrown away afterwards.
+# It runs when the check itself changes, or by hand from the Actions tab. CHANGES.md says which versions it held with.
+name: With the real programs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/real-programs.yml
+      - app/tests/with_real_programs.py
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 150
+    continue-on-error: true
+    env:
+      GHOSTLIGHT_THROWAWAY: "yes"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Set it up, the way a person would
+        shell: cmd
+        run: call app\setup.bat
+      - name: Get the programs, by the names More setup uses
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free
+          winget --version
+          $list = & runtime\venv\Scripts\python -c "import sys; sys.path.insert(0, 'app'); from ghostlight import extras; [print(p[0] + '|' + p[1]) for p in extras.PROGRAMS]"
+          foreach ($line in $list) {
+            $name, $id = $line.Split('|')
+            if ($name -in 'Syncthing', 'Navidrome', 'Obsidian') {
+              winget show -e --id $id --accept-source-agreements --disable-interactivity | Select-Object -First 3
+            } else {
+              winget install -e --id $id --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Select-Object -Last 2
+            }
+            "${name}: $LASTEXITCODE"
+          }
+          exit 0
+      - name: Every part, for real
+        shell: cmd
+        run: runtime\venv\Scripts\python -W ignore -X utf8 app\tests\with_real_programs.py
