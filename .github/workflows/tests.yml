@@ -27,6 +27,11 @@ jobs:
         run: choco install tesseract --yes --no-progress
       - name: Set it up, the way a person would
         run: call app\setup.bat
+      - name: Set it up again after a change, from its own files
+        run: |
+          echo av==0 >> runtime\venv\ready.txt
+          call app\setup.bat
+          fc /b app\requirements.txt runtime\venv\ready.txt
       - name: Every test
         run: runtime\venv\Scripts\python -W ignore -X utf8 -m unittest discover -s app\tests
       - name: Open the made-up life and stop it, typed and double-clicked

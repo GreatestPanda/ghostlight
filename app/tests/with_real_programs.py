@@ -82,6 +82,8 @@ def programs(tmp):
     from ghostlight import readers
     house = new_life(tmp)
     found = {"Tesseract": readers.tesseract_path(house.life), "Kopia": house.backups.kopia(), "KeePassXC": house.safe.keepassxc(), "VeraCrypt": house.safe.veracrypt()}
+    if WIN:
+        found["WireGuard"] = readers.find_program("", ("wireguard",), (r"%ProgramFiles%\WireGuard\wireguard.exe",))
     for name, where in found.items():
         said = ""
         if where and name in ("Tesseract", "Kopia"):
@@ -325,9 +327,18 @@ def with_the_computer(_tmp):
     assert not powershell(f"Get-ScheduledTask -TaskName {names} -ErrorAction SilentlyContinue"), "A task was left behind."
 
 
+def as_a_browser_records(sound, to):
+    import av
+    with av.open(str(sound)) as a, av.open(str(to), "w") as b:
+        track, even = b.add_stream("libopus", rate=48000), av.AudioResampler(format="s16", layout="mono", rate=48000)
+        for f in [g for frame in a.decode(audio=0) for g in even.resample(frame)] + [None]:
+            for bit in track.encode(f):
+                b.mux(bit)
+
+
 def ears(tmp):
     """A voice note goes in the inbox as sound, and can be found by what was said."""
-    from ghostlight import extras
+    from ghostlight import extras, readers
     house = new_life(tmp)
     extras.ears(house.life)
     note = house.life.inbox / "voice note.wav"
@@ -344,6 +355,11 @@ def ears(tmp):
     text = " ".join(p.read_text(encoding="utf-8") for p in (house.life.root / "cabinet" / "text").rglob("*") if p.is_file())
     say("Heard:", re.sub(r"\s+", " ", text)[-200:])
     assert house.librarian.search("plumber kitchen"), "It can't be found by what was said."
+    answer = tmp / "answer.webm"                                                 # the check-in's page records in this format
+    as_a_browser_records(note, answer)
+    said = readers.listen(answer, house.life)
+    say("Heard in the browser's own format:", said and said.text)
+    assert said and "plumber" in said.text.lower()
     house.close()
 
 

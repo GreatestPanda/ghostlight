@@ -1,11 +1,14 @@
 """Filing, the lift, the librarian and everything they write. Run with: python -m unittest discover app/tests"""
 import datetime as dt
+import math
 import os
 import stat
+import struct
 import sys
 import tempfile
 import time
 import unittest
+import wave
 from pathlib import Path
 from unittest import mock
 
@@ -346,6 +349,17 @@ class Lifting(Case):
         text = page.read_text(encoding="utf-8")
         self.assertIn("Ask for Hugh.", text)
         self.assertIn("Linked here (2)", text)
+
+    def test_sound_can_be_opened(self):
+        """Whisper brings its own way of opening sound, and it only works with some versions of av. This needs no model."""
+        from faster_whisper.audio import decode_audio
+        note = self.root / "a second of sound.wav"
+        with wave.open(str(note), "wb") as w:
+            w.setparams((1, 2, 22050, 0, "NONE", ""))
+            w.writeframes(b"".join(struct.pack("<h", int(12000 * math.sin(i / 8))) for i in range(22050)))
+        heard = decode_audio(str(note))
+        self.assertAlmostEqual(len(heard) / 16000, 1, places=1)
+        self.assertGreater(abs(heard).max(), 0.2)
 
     def test_a_recording_holds_nobody_up(self):
         (self.root / "inbox" / "voice note.wav").write_bytes(b"RIFF, and then nothing much")
